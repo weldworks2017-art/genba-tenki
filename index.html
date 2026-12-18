@@ -305,8 +305,8 @@ async function buildFrames(){
  for(const e of fc){const t=utc(e.validtime),m=(t-t0)/60000;if(m>0&&m<=60&&m%10===0){out.push({t,url:`${JT}nowc/${e.basetime}/${e.member||'none'}/${e.validtime}/surf/hrpns/{z}/{x}/{y}.png`,kind:'予報'});last=t}}
  try{
   const rs=(await get('rasrf/targetTimes.json')).filter(e=>has(e,'rasrf'));
-  /* 最新の発表回だけを使う。予報の時刻は毎時ちょうどとは限らない（例：毎時30分）ので分では絞らない */
-  const mb=rs.reduce((m,e)=>e.basetime>m?e.basetime:m,'');
+  /* 予報が入っている最新の発表回だけを使う（10分ごとの回は解析だけのことがある）。予報の時刻は毎時ちょうどとは限らない（例：毎時30分）ので分では絞らない */
+  const mb=rs.filter(e=>e.validtime>e.basetime).reduce((m,e)=>e.basetime>m?e.basetime:m,'');
   const by={};
   for(const e of rs){if(e.basetime!==mb)continue;const t=utc(e.validtime);if(t<=last||t-t0>6*3600000+60000)continue;
    const k=e.validtime,o=by[k];
