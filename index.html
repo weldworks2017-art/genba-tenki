@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>現場の天気</title>
+<meta name="description" content="鈴鹿と周りの市の、現場作業向けの天気（気温・体感・風・突風・紫外線・降水）と三重県中北部の雨雲。">
+<meta name="theme-color" content="#ffd23f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="現場の天気">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Barlow+Semi+Condensed:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#f2f2f2);--sub:light-dark(#555,#b5b5b5);
+--line:light-dark(#e3e3e3,#2c2c2c);--panel:light-dark(#f6f6f4,#1c1c1c);
+--sign:#ffd23f;--signink:#111;--warn:light-dark(#d92d20,#ff6b5e);--rain:light-dark(#1556d6,#6aa2ff);--ok:light-dark(#555,#aaa)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+.num{font-family:"Barlow Semi Condensed","BIZ UDPGothic",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+header{background:var(--sign);color:var(--signink);padding-top:max(14px,env(safe-area-inset-top));padding-bottom:14px;
+background-image:repeating-linear-gradient(135deg,#111 0 14px,transparent 14px 28px);background-size:100% 8px;background-repeat:no-repeat;background-position:bottom}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:10px}
+h1{font-size:clamp(26px,6vw,40px);line-height:1.05;margin:0;font-weight:700;flex:1 1 auto}
+#upd{font-size:13px}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid #111;background:#111;color:#ffd23f;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--rain);outline-offset:2px}
+nav{position:sticky;top:0;z-index:500;background:var(--bg);border-bottom:1px solid var(--line)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+.chips button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--panel);font-weight:700}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+section{padding-block:18px;border-bottom:1px solid var(--line)}
+h2{font-size:20px;margin:0 0 10px;line-height:1.2}
+.small{font-size:13px;color:var(--sub)}
+#now .place{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#now .place b{font-size:24px}
+.hero{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:16px 24px;align-items:center;margin-top:6px}
+.big{font-size:clamp(72px,20vw,120px);line-height:.9;font-weight:700}
+.big small{font-size:.35em}
+.wx{font-size:20px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:14px}
+.cell{background:var(--panel);border-radius:12px;padding:10px 12px}
+.cell .k{font-size:13px;color:var(--sub)}
+.cell .v{font-size:30px;font-weight:700;line-height:1.1}
+.cell .v small{font-size:15px;font-weight:500;margin-left:2px}
+.cell .n{font-size:13px;color:var(--sub)}
+.warn{color:var(--warn)}.rain{color:var(--rain)}
+.notes{display:flex;flex-direction:column;gap:6px;margin:14px 0 0;padding:0;list-style:none}
+.notes li{padding:8px 12px;border-radius:10px;border:2px solid var(--line);font-weight:700}
+.notes li.w{border-color:var(--warn)}.notes li.r{border-color:var(--rain)}
+.arrow{display:inline-block;width:1em;text-align:center}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 9px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--sub);font-weight:700;background:var(--panel);position:sticky;top:0}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:var(--bg);z-index:1}
+th:first-child{background:var(--panel);z-index:2}
+td.t{text-align:left}
+tr.day td{background:var(--panel);font-weight:700;text-align:left}
+tr.sun td:first-child{color:var(--warn)}
+.jma{display:grid;gap:10px}
+.pops{display:flex;gap:6px;flex-wrap:wrap}
+.pop{background:var(--panel);border-radius:10px;padding:6px 10px;text-align:center}
+.pop b{display:block;font-size:22px}
+#radar .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+#map{height:min(70vh,560px);border-radius:12px;border:1px solid var(--line);display:none;background:var(--panel)}
+#frame{font-size:20px;font-weight:700}
+input[type=range]{width:100%;height:44px;accent-color:#111}
+.legend{display:flex;flex-wrap:wrap;gap:4px;font-size:13px;margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend i{width:16px;height:12px;border:1px solid var(--line);display:inline-block}
+.city-label{background:transparent;border:0;box-shadow:none;font-weight:700;color:#111;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.leaflet-tooltip.city-label::before{display:none}
+a{color:var(--rain)}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--line);text-decoration:none;font-weight:700}
+footer{padding-block:20px 40px;font-size:13px;color:var(--sub)}
+.err{color:var(--warn);font-weight:700}
+.load{opacity:.45}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>現場の天気</h1><span id="upd" class="num"></span><button id="reload" class="btn">最新にする</button></div></header>
+<nav><div class="wrap chips" id="chips"></div></nav>
+<main class="wrap">
+<section id="now"><p class="small">読み込み中…</p></section>
+<section id="hourly"><h2>この先24時間</h2><div id="hourlyBody"></div></section>
+<section id="weekly"><h2>週間天気</h2><div id="weeklyBody"></div></section>
+<section id="jma"><h2>気象庁の発表（三重県北中部）</h2><div id="jmaBody" class="jma"><p class="small">読み込み中…</p></div></section>
+<section id="pollen"><h2>花粉</h2>
+<p>花粉の数値は無料で取れるデータが無いので、tenki.jp の三重県の花粉情報を開きます。スギ・ヒノキは2〜5月ごろが本番です。</p>
+<div class="links"><a href="https://tenki.jp/pollen/5/27/" target="_blank" rel="noopener">tenki.jp 三重県の花粉</a></div>
+</section>
+<section id="radar"><h2>雨雲（三重県中北部）</h2>
+<p class="small">1時間前の実況から6時間後の予報まで。押した時に気象庁から読み込みます。</p>
+<div class="ctl"><button id="radarBtn" class="btn">雨雲を読み込む</button><span id="radarMsg" class="small"></span></div>
+<div id="map"></div>
+<div id="radarCtl" hidden>
+<div class="ctl"><button id="prev" class="btn ghost" aria-label="前の時刻">◀</button><button id="play" class="btn ghost">再生</button><button id="next" class="btn ghost" aria-label="次の時刻">▶</button><span id="frame" class="num"></span></div>
+<input type="range" id="slider" min="0" max="0" value="0" aria-label="時刻">
+<div class="legend" id="legend"></div>
+<p class="small">1時間後までは5分ごとの雨の強さ（降水ナウキャスト）、それより先は1時間の雨量の予報（今後の雨）です。</p>
+</div>
+<div class="links" style="margin-top:10px"><a href="https://www.jma.go.jp/bosai/nowc/" target="_blank" rel="noopener">気象庁 雨雲の動き</a><a href="https://www.jma.go.jp/bosai/kaikotan/" target="_blank" rel="noopener">気象庁 今後の雨</a></div>
+</section>
+<footer>
+<p>数値：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（CC BY 4.0、日本は気象庁のモデルを含む）。降水確率と週間の発表：気象庁。雨雲：気象庁。地図：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>。</p>
+<p>体感（日陰）は気温・湿度・風から計算した値です。日向は、それに日差しの強さを足した目安で、実測ではありません。風速と突風の単位は m/s です。</p>
+</footer>
+</main>
+<script>
+{
+const CITIES=[
+ {id:'here',name:'現在地'},
+ {id:'suzuka',name:'鈴鹿',lat:34.8820,lon:136.5842},
+ {id:'yokkaichi',name:'四日市',lat:34.9651,lon:136.6245},
+ {id:'kameyama',name:'亀山',lat:34.8558,lon:136.4518},
+ {id:'tsu',name:'津',lat:34.7186,lon:136.5056},
+ {id:'matsusaka',name:'松阪',lat:34.5779,lon:136.5276},
+ {id:'kuwana',name:'桑名',lat:35.0622,lon:136.6838}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WD=['日','月','火','水','木','金','土'];
+const DIR=['北','北北東','北東','東北東','東','東南東','南東','南南東','南','南南西','南西','西南西','西','西北西','北西','北北西'];
+const dirName=d=>DIR[Math.round(((d%360)+360)%360/22.5)%16];
+const arrow=d=>`<span class="arrow" style="transform:rotate(${(Number(d)+180)%360}deg)">↑</span>`;
+const WMO={0:'快晴',1:'晴れ',2:'晴れ時々くもり',3:'くもり',45:'霧',48:'霧',51:'霧雨',53:'霧雨',55:'霧雨',56:'凍る霧雨',57:'凍る霧雨',61:'弱い雨',63:'雨',65:'強い雨',66:'凍る雨',67:'凍る雨',71:'弱い雪',73:'雪',75:'強い雪',77:'雪',80:'にわか雨',81:'強いにわか雨',82:'激しいにわか雨',85:'にわか雪',86:'強いにわか雪',95:'雷雨',96:'雷雨（ひょう）',99:'雷雨（ひょう）'};
+const wmo=c=>WMO[c]??'—';
+const f1=v=>v==null||isNaN(v)?'—':(Math.round(v*10)/10).toFixed(1);
+const f0=v=>v==null||isNaN(v)?'—':String(Math.round(v));
+const sunTemp=(shade,sw,wind)=>shade==null||sw==null?null:shade+(sw/1000)*8/(1+0.15*(wind||0));
+const gustCls=g=>g>=15?'warn':g>=10?'warn':'';
+const uvTxt=u=>u==null?'—':u>=11?'極端に強い':u>=8?'非常に強い':u>=6?'強い':u>=3?'中程度':'弱い';
+const pad=n=>String(n).padStart(2,'0');
+const hm=d=>`${d.getHours()}:${pad(d.getMinutes())}`;
+const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
+const parseLocal=s=>{const [a,b]=s.split('T');const [y,m,d]=a.split('-').map(Number);const [h,mi]=(b||'0:0').split(':').map(Number);return new Date(y,m-1,d,h,mi)};
+const dist=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*6371};
+
+const cache={};
+let current='here',hereLoc=null,hiddenAt=0;
+
+function chips(){
+ $('chips').innerHTML=CITIES.map(c=>`<button id="c-${c.id}" data-id="${c.id}" aria-pressed="${c.id===current}">${esc(c.name)}</button>`).join('');
+}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.id,false)});
+$('reload').addEventListener('click',()=>{show(current,true);loadJma(true)});
+
+function getHere(){
+ return new Promise(res=>{
+  if(!navigator.geolocation){res(null);return}
+  navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lon:p.coords.longitude}),()=>res(null),{enableHighAccuracy:false,timeout:10000,maximumAge:600000});
+ });
+}
+
+async function fetchWx(lat,lon){
+ const q=new URLSearchParams({latitude:lat.toFixed(4),longitude:lon.toFixed(4),timezone:'Asia/Tokyo',wind_speed_unit:'ms',forecast_days:'8',
+  current:'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
+  hourly:'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,shortwave_radiation',
+  daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,uv_index_max'});
+ const r=await fetch('https://api.open-meteo.com/v1/forecast?'+q);
+ if(!r.ok)throw new Error('天気データの取得に失敗しました（'+r.status+'）');
+ return r.json();
+}
+
+async function show(id,force){
+ current=id;chips();
+ const c=CITIES.find(x=>x.id===id);
+ const nowEl=$('now');nowEl.classList.add('load');
+ try{
+  let lat=c.lat,lon=c.lon,label=c.name,note='';
+  if(id==='here'){
+   if(!hereLoc||force)hereLoc=await getHere();
+   if(hereLoc){lat=hereLoc.lat;lon=hereLoc.lon;
+    const near=CITIES.filter(x=>x.lat).map(x=>({n:x.name,d:dist(hereLoc.lat,hereLoc.lon,x.lat,x.lon)})).sort((a,b)=>a.d-b.d)[0];
+    label=near.d<12?`現在地（${near.n}付近）`:'現在地';
+   }else{lat=CITIES[1].lat;lon=CITIES[1].lon;label='鈴鹿';note='現在地が取れなかったので鈴鹿を表示しています。';}
+  }
+  const key=id+':'+lat.toFixed(2)+','+lon.toFixed(2);
+  let d=cache[key];
+  if(force||!d||Date.now()-d.at>10*60000){d={at:Date.now(),data:await fetchWx(lat,lon)};cache[key]=d}
+  if(current!==id)return;
+  render(d.data,label,note,new Date(d.at));
+ }catch(err){
+  nowEl.innerHTML=`<p class="err">${esc(err.message||'読み込めませんでした')}</p><p class="small">電波を確かめて「最新にする」を押してください。</p>`;
+ }finally{nowEl.classList.remove('load')}
+}
+
+function render(d,label,note,at){
+ $('upd').textContent=`${md(at)} ${hm(at)} 取得`;
+ const cu=d.current,h=d.hourly;
+ const nowT=parseLocal(cu.time);
+ let i0=h.time.findIndex(t=>parseLocal(t)>nowT);i0=i0<0?0:Math.max(0,i0-1);
+ const uv=h.uv_index[i0],sw=h.shortwave_radiation[i0],pp=h.precipitation_probability[i0],pr=h.precipitation[i0];
+ const sun=sunTemp(cu.apparent_temperature,sw,cu.wind_speed_10m);
+ const cells=[
+  ['体感（日陰）',f1(cu.apparent_temperature),'℃',''],
+  ['日向（目安）',f1(sun),'℃',sw!=null?`日差し ${f0(sw)} W/m²`:''],
+  ['湿度',f0(cu.relative_humidity_2m),'%',''],
+  ['風',f1(cu.wind_speed_10m),'m/s',`${arrow(cu.wind_direction_10m)} ${dirName(cu.wind_direction_10m)}の風`],
+  ['突風',f1(cu.wind_gusts_10m),'m/s',cu.wind_gusts_10m>=10?'<span class="warn">高所・資材に注意</span>':'',gustCls(cu.wind_gusts_10m)],
+  ['紫外線',f0(uv),'',uvTxt(uv),uv>=6?'warn':''],
+  ['降水確率（この1時間）',f0(pp),'%','',pp>=50?'rain':''],
+  ['降水量（この1時間）',f1(pr),'mm','',pr>=0.5?'rain':'']];
+ $('now').innerHTML=`<div class="place"><b>${esc(label)}</b><span class="small">${md(nowT)}（${WD[nowT.getDay()]}）${hm(nowT)} 時点</span></div>
+ ${note?`<p class="small">${esc(note)}</p>`:''}
+ <div class="hero"><div class="big num">${f1(cu.temperature_2m)}<small>℃</small></div><div class="wx">${esc(wmo(cu.weather_code))}</div></div>
+ <div class="grid">${cells.map(([k,v,u,n,cl])=>`<div class="cell"><div class="k">${k}</div><div class="v num ${cl||''}">${v}<small>${u}</small></div>${n?`<div class="n">${n}</div>`:''}</div>`).join('')}</div>
+ <ul class="notes">${workNotes(h,i0).join('')}</ul>`;
+ renderHourly(h,i0);renderWeekly(d.daily);
+}
+
+function workNotes(h,i0){
+ const out=[],end=Math.min(h.time.length,i0+24);
+ let rain=-1;for(let i=i0;i<end;i++){if(h.precipitation_probability[i]>=50||h.precipitation[i]>=0.5){rain=i;break}}
+ if(rain===i0)out.push('<li class="r rain">今、雨の可能性が高い時間です</li>');
+ else if(rain>0){const t=parseLocal(h.time[rain]);out.push(`<li class="r rain">${t.getDate()!==parseLocal(h.time[i0]).getDate()?'明日':'今日'} ${t.getHours()}時ごろから雨の可能性（${f0(h.precipitation_probability[rain])}%）</li>`)}
+ else out.push('<li>この先24時間、雨の心配は少なめです</li>');
+ let g=-1;for(let i=i0;i<end;i++){if(g<0||h.wind_gusts_10m[i]>h.wind_gusts_10m[g])g=i}
+ if(g>=0&&h.wind_gusts_10m[g]>=10){const t=parseLocal(h.time[g]);out.push(`<li class="w warn">突風 最大${f1(h.wind_gusts_10m[g])}m/s（${t.getHours()}時ごろ）</li>`)}
+ let u=-1;for(let i=i0;i<end;i++){if(u<0||h.uv_index[i]>h.uv_index[u])u=i}
+ if(u>=0&&h.uv_index[u]>=6)out.push(`<li class="w warn">紫外線が強い時間あり（最大${f0(h.uv_index[u])}、${parseLocal(h.time[u]).getHours()}時ごろ）</li>`);
+ return out;
+}
+
+function renderHourly(h,i0){
+ const rows=[];let lastDay=-1;
+ for(let i=i0;i<Math.min(h.time.length,i0+24);i++){
+  const t=parseLocal(h.time[i]);
+  if(t.getDate()!==lastDay){lastDay=t.getDate();rows.push(`<tr class="day"><td colspan="11">${md(t)}（${WD[t.getDay()]}）</td></tr>`)}
+  const sun=sunTemp(h.apparent_temperature[i],h.shortwave_radiation[i],h.wind_speed_10m[i]);
+  const pp=h.precipitation_probability[i],pr=h.precipitation[i],g=h.wind_gusts_10m[i],uv=h.uv_index[i];
+  rows.push(`<tr><td class="num">${t.getHours()}時</td><td class="t">${esc(wmo(h.weather_code[i]))}</td><td class="num">${f1(h.temperature_2m[i])}</td><td class="num">${f1(h.apparent_temperature[i])}</td><td class="num">${f1(sun)}</td><td class="num">${f0(h.relative_humidity_2m[i])}</td><td class="num">${arrow(h.wind_direction_10m[i])}${f1(h.wind_speed_10m[i])}</td><td class="num ${gustCls(g)}">${f1(g)}</td><td class="num ${pp>=50?'rain':''}">${f0(pp)}</td><td class="num ${pr>=0.5?'rain':''}">${f1(pr)}</td><td class="num ${uv>=6?'warn':''}">${f0(uv)}</td></tr>`);
+ }
+ $('hourlyBody').innerHTML=`<div class="scroll"><table><thead><tr><th>時刻</th><th>天気</th><th>気温℃</th><th>日陰℃</th><th>日向℃</th><th>湿度%</th><th>風m/s</th><th>突風</th><th>降水%</th><th>雨mm</th><th>UV</th></tr></thead><tbody>${rows.join('')}</tbody></table></div><p class="small">日陰＝体感温度、日向＝日差しを足した目安。風の矢印は風が吹いていく向きです。</p>`;
+}
+
+function renderWeekly(dd){
+ const rows=dd.time.slice(0,8).map((s,i)=>{const t=parseLocal(s);const pp=dd.precipitation_probability_max[i],g=dd.wind_gusts_10m_max[i],uv=dd.uv_index_max[i];
+  return `<tr class="${t.getDay()===0?'sun':''}"><td>${md(t)}（${WD[t.getDay()]}）</td><td class="t">${esc(wmo(dd.weather_code[i]))}</td><td class="num warn">${f1(dd.temperature_2m_max[i])}</td><td class="num rain">${f1(dd.temperature_2m_min[i])}</td><td class="num ${pp>=50?'rain':''}">${f0(pp)}</td><td class="num">${f1(dd.precipitation_sum[i])}</td><td class="num ${gustCls(g)}">${f1(g)}</td><td class="num ${uv>=6?'warn':''}">${f0(uv)}</td></tr>`}).join('');
+ $('weeklyBody').innerHTML=`<div class="scroll"><table><thead><tr><th>日付</th><th>天気</th><th>最高℃</th><th>最低℃</th><th>降水%</th><th>雨mm</th><th>突風</th><th>UV</th></tr></thead><tbody>${rows}</tbody></table></div><p class="small">選んでいる場所の予報（Open-Meteo）。気象庁の公式の週間予報は下にあります。</p>`;
+}
+
+/* 気象庁の発表 */
+const JW={100:'晴れ',101:'晴れ時々くもり',102:'晴れ一時雨',103:'晴れ時々雨',104:'晴れ一時雪',110:'晴れのちくもり',111:'晴れのちくもり',112:'晴れのち雨',113:'晴れのち雨',114:'晴れのち雨',115:'晴れのち雪',200:'くもり',201:'くもり時々晴れ',202:'くもり一時雨',203:'くもり時々雨',204:'くもり一時雪',205:'くもり時々雪',210:'くもりのち晴れ',211:'くもりのち晴れ',212:'くもりのち雨',213:'くもりのち雨',214:'くもりのち雨',215:'くもりのち雪',300:'雨',301:'雨時々晴れ',302:'雨時々止む',303:'雨時々雪',308:'大雨',311:'雨のち晴れ',313:'雨のちくもり',314:'雨のち雪',400:'雪',401:'雪時々晴れ',402:'雪時々止む',403:'雪時々雨',411:'雪のち晴れ',413:'雪のちくもり',414:'雪のち雨'};
+const jw=c=>JW[c]||({1:'晴れ系',2:'くもり系',3:'雨系',4:'雪系'}[String(c)[0]]||'—');
+let jmaAt=0;
+async function loadJma(force){
+ if(!force&&Date.now()-jmaAt<10*60000)return;
+ try{
+  const r=await fetch('https://www.jma.go.jp/bosai/forecast/data/forecast/240000.json');
+  if(!r.ok)throw new Error(r.status);
+  const j=await r.json();jmaAt=Date.now();
+  const pick=as=>as.find(a=>/北中部/.test(a.area?.name||''))||as[0];
+  const out=[];
+  const s=j[0];
+  try{const ts=s.timeSeries[0],a=pick(ts.areas);
+   out.push(`<div><b>${esc(md(new Date(ts.timeDefines[0])))} の天気：</b>${esc(String(a.weathers?.[0]||'').replace(/\s+/g,' '))}</div>`);
+   if(a.winds?.[0])out.push(`<div class="small">風：${esc(String(a.winds[0]).replace(/\s+/g,' '))}</div>`);
+  }catch(e){}
+  try{const ts=s.timeSeries[1],a=pick(ts.areas);
+   out.push(`<div><b>降水確率（6時間ごと）</b><div class="pops">${ts.timeDefines.map((t,i)=>{const d=new Date(t);const v=a.pops[i];return `<div class="pop"><span class="small">${md(d)} ${d.getHours()}-${(d.getHours()+6)%24||24}時</span><b class="num ${Number(v)>=50?'rain':''}">${v===''?'—':esc(v)+'%'}</b></div>`}).join('')}</div></div>`);
+  }catch(e){}
+  try{const w=j[1],ts=w.timeSeries[0],a=pick(ts.areas),tt=w.timeSeries[1],ta=tt.areas[0];
+   const rows=ts.timeDefines.map((t,i)=>{const d=new Date(t);const v=a.pops?.[i];const mn=ta?.tempsMin?.[i],mx=ta?.tempsMax?.[i];
+    return `<tr class="${d.getDay()===0?'sun':''}"><td>${md(d)}（${WD[d.getDay()]}）</td><td class="t">${esc(jw(a.weatherCodes?.[i]))}</td><td class="num ${Number(v)>=50?'rain':''}">${v?esc(v)+'%':'—'}</td><td class="num warn">${mx?esc(mx):'—'}</td><td class="num rain">${mn?esc(mn):'—'}</td></tr>`}).join('');
+   out.push(`<div><b>週間予報</b>（気温は${esc(ta?.area?.name||'津')}）<div class="scroll"><table><thead><tr><th>日付</th><th>天気</th><th>降水確率</th><th>最高℃</th><th>最低℃</th></tr></thead><tbody>${rows}</tbody></table></div></div>`);
+  }catch(e){}
+  out.push(`<div class="small">${esc(s.publishingOffice||'気象庁')} ${esc(md(new Date(s.reportDatetime)))} ${esc(hm(new Date(s.reportDatetime)))} 発表</div>`);
+  $('jmaBody').innerHTML=out.join('');
+ }catch(e){
+  $('jmaBody').innerHTML=`<p class="err">気象庁の発表を読めませんでした。</p><div class="links"><a href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&area_code=240000" target="_blank" rel="noopener">気象庁 三重県の天気予報</a></div>`;
+ }
+}
+
+/* 雨雲 */
+const LEG=[['#F2F2FF','1未満'],['#A0D2FF','1〜5'],['#218CFF','5〜10'],['#0041FF','10〜20'],['#FAF500','20〜30'],['#FF9900','30〜50'],['#FF2800','50〜80'],['#B40068','80以上']];
+$('legend').innerHTML=LEG.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')+'<span class="small">mm</span>';
+const JT='https://www.jma.go.jp/bosai/jmatile/data/';
+const utc=s=>new Date(Date.UTC(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8),+s.slice(8,10),+s.slice(10,12)));
+const has=(e,k)=>!e.elements||e.elements.includes(k);
+let map=null,frames=[],layers=[],idx=0,timer=null;
+
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function loadCss(href){const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.appendChild(l)}
+
+async function buildFrames(){
+ const get=async u=>{const r=await fetch(JT+u+'?_='+Date.now());if(!r.ok)throw new Error(r.status);return r.json()};
+ const [n1,n2]=await Promise.all([get('nowc/targetTimes_N1.json'),get('nowc/targetTimes_N2.json')]);
+ const obs=n1.filter(e=>has(e,'hrpns')&&e.basetime===e.validtime).sort((a,b)=>a.validtime<b.validtime?1:-1);
+ if(!obs.length)throw new Error('no obs');
+ const t0=utc(obs[0].validtime),base=obs[0].basetime,out=[];
+ for(const e of obs.slice().reverse()){const t=utc(e.validtime),m=(t-t0)/60000;if(m>=-60&&m%10===0)out.push({t,url:`${JT}nowc/${e.basetime}/${e.member||'none'}/${e.validtime}/surf/hrpns/{z}/{x}/{y}.png`,kind:m===0?'実況（今）':'実況'})}
+ let fc=n2.filter(e=>has(e,'hrpns')&&e.basetime===base);
+ if(!fc.length){const mb=n2.reduce((m,e)=>e.basetime>m?e.basetime:m,'');fc=n2.filter(e=>has(e,'hrpns')&&e.basetime===mb)}
+ fc.sort((a,b)=>a.validtime>b.validtime?1:-1);
+ let last=t0;
+ for(const e of fc){const t=utc(e.validtime),m=(t-t0)/60000;if(m>0&&m<=60&&m%10===0){out.push({t,url:`${JT}nowc/${e.basetime}/${e.member||'none'}/${e.validtime}/surf/hrpns/{z}/{x}/{y}.png`,kind:'予報'});last=t}}
+ try{
+  const rs=(await get('rasrf/targetTimes.json')).filter(e=>has(e,'rasrf'));
+  const by={};
+  for(const e of rs){const t=utc(e.validtime);if(t<=last||t-t0>6*3600000+60000)continue;
+   const k=e.validtime,o=by[k];
+   if(!o||e.basetime>o.basetime||(e.basetime===o.basetime&&(e.member||'none')==='none'))by[k]=e}
+  Object.values(by).sort((a,b)=>a.validtime>b.validtime?1:-1).forEach(e=>{const t=utc(e.validtime);if(t.getUTCMinutes()===0)out.push({t,url:`${JT}rasrf/${e.basetime}/${e.member||'none'}/${e.validtime}/surf/rasrf/{z}/{x}/{y}.png`,kind:'予報（1時間雨量）'})});
+ }catch(e){$('radarMsg').textContent='1時間より先の予報は読めませんでした。下の「今後の雨」から見られます。'}
+ return {out,t0};
+}
+
+function setFrame(i){
+ if(!frames.length)return;
+ idx=(i+frames.length)%frames.length;
+ layers.forEach((l,j)=>{if(j===idx){if(!map.hasLayer(l))l.addTo(map);l.setOpacity(.75)}else if(map.hasLayer(l))l.setOpacity(0)});
+ [idx+1,idx+2].forEach(j=>{const l=layers[j%layers.length];if(l&&!map.hasLayer(l)){l.setOpacity(0);l.addTo(map)}});
+ const f=frames[idx];$('slider').value=idx;
+ const d=f.t,now=new Date(),diff=Math.round((d-now)/60000);
+ $('frame').textContent=`${md(d)} ${hm(d)}　${f.kind}${f.kind.startsWith('予報')?`（${diff>=60?Math.round(diff/60)+'時間':Math.max(diff,0)+'分'}後）`:''}`;
+}
+
+$('radarBtn').addEventListener('click',async()=>{
+ const btn=$('radarBtn');btn.disabled=true;$('radarMsg').textContent='読み込み中…';
+ try{
+  if(!window.L){loadCss('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css');await loadScript('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js')}
+  $('map').style.display='block';
+  if(!map){
+   map=L.map('map',{center:[34.84,136.55],zoom:10,minZoom:6,maxZoom:12,zoomSnap:2,zoomDelta:2,attributionControl:true});
+   L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{attribution:'地理院タイル / 雨雲：気象庁',maxZoom:18}).addTo(map);
+   CITIES.filter(c=>c.lat).forEach(c=>L.circleMarker([c.lat,c.lon],{radius:4,color:'#111',weight:2,fillColor:'#ffd23f',fillOpacity:1}).bindTooltip(c.name,{permanent:true,direction:'right',className:'city-label',offset:[4,0]}).addTo(map));
+   if(hereLoc)L.circleMarker([hereLoc.lat,hereLoc.lon],{radius:6,color:'#d92d20',weight:3,fillOpacity:0}).bindTooltip('現在地',{direction:'top'}).addTo(map);
+  }
+  layers.forEach(l=>map.removeLayer(l));
+  $('radarMsg').textContent='';
+  const {out,t0}=await buildFrames();
+  frames=out;
+  layers=frames.map(f=>L.tileLayer(f.url,{opacity:0,minZoom:4,maxNativeZoom:10,maxZoom:12,zIndex:400,attribution:''}));
+  $('slider').max=frames.length-1;$('radarCtl').hidden=false;
+  setFrame(Math.max(0,frames.findIndex(f=>+f.t===+t0)));
+  setTimeout(()=>map.invalidateSize(),50);
+  btn.textContent='雨雲を読み直す';
+ }catch(e){
+  $('radarMsg').textContent='雨雲を読み込めませんでした。下の気象庁のページから見てください。';
+ }finally{btn.disabled=false}
+});
+$('slider').addEventListener('input',e=>setFrame(+e.target.value));
+$('prev').addEventListener('click',()=>{stop();setFrame(idx-1)});
+$('next').addEventListener('click',()=>{stop();setFrame(idx+1)});
+function stop(){if(timer){clearInterval(timer);timer=null;$('play').textContent='再生'}}
+$('play').addEventListener('click',()=>{if(timer){stop();return}$('play').textContent='停止';timer=setInterval(()=>setFrame(idx+1),800)});
+
+/* 開き直した時に古ければ読み直す */
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){hiddenAt=Date.now();return}
+ if(hiddenAt&&Date.now()-hiddenAt>10*60000){show(current,true);loadJma(true)}
+});
+
+chips();show('here',false);loadJma(true);
+}
+</script>
+</body>
+</html>
+
