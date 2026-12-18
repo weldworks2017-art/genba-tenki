@@ -305,11 +305,13 @@ async function buildFrames(){
  for(const e of fc){const t=utc(e.validtime),m=(t-t0)/60000;if(m>0&&m<=60&&m%10===0){out.push({t,url:`${JT}nowc/${e.basetime}/${e.member||'none'}/${e.validtime}/surf/hrpns/{z}/{x}/{y}.png`,kind:'予報'});last=t}}
  try{
   const rs=(await get('rasrf/targetTimes.json')).filter(e=>has(e,'rasrf'));
+  /* 最新の発表回だけを使う。予報の時刻は毎時ちょうどとは限らない（例：毎時30分）ので分では絞らない */
+  const mb=rs.reduce((m,e)=>e.basetime>m?e.basetime:m,'');
   const by={};
-  for(const e of rs){const t=utc(e.validtime);if(t<=last||t-t0>6*3600000+60000)continue;
+  for(const e of rs){if(e.basetime!==mb)continue;const t=utc(e.validtime);if(t<=last||t-t0>6*3600000+60000)continue;
    const k=e.validtime,o=by[k];
-   if(!o||e.basetime>o.basetime||(e.basetime===o.basetime&&(e.member||'none')==='none'))by[k]=e}
-  Object.values(by).sort((a,b)=>a.validtime>b.validtime?1:-1).forEach(e=>{const t=utc(e.validtime);if(t.getUTCMinutes()===0)out.push({t,url:`${JT}rasrf/${e.basetime}/${e.member||'none'}/${e.validtime}/surf/rasrf/{z}/{x}/{y}.png`,kind:'予報（1時間雨量）'})});
+   if(!o||(e.member||'none')==='none')by[k]=e}
+  Object.values(by).sort((a,b)=>a.validtime>b.validtime?1:-1).forEach(e=>{const t=utc(e.validtime);out.push({t,url:`${JT}rasrf/${e.basetime}/${e.member||'none'}/${e.validtime}/surf/rasrf/{z}/{x}/{y}.png`,kind:'予報（1時間雨量）'})});
  }catch(e){$('radarMsg').textContent='1時間より先の予報は読めませんでした。下の「今後の雨」から見られます。'}
  return {out,t0};
 }
