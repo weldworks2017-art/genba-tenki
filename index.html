@@ -16,7 +16,8 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#f2f2f2);--sub:light-dark(#555,#b5b5b5);
 --line:light-dark(#e3e3e3,#2c2c2c);--panel:light-dark(#f6f6f4,#1c1c1c);
---sign:#ffd23f;--signink:#111;--warn:light-dark(#d92d20,#ff6b5e);--rain:light-dark(#1556d6,#6aa2ff);--ok:light-dark(#555,#aaa)}
+--sign:#ffd23f;--signink:#111;--warn:light-dark(#d92d20,#ff6b5e);--rain:light-dark(#1556d6,#6aa2ff);--ok:light-dark(#555,#aaa);
+--w-sun:light-dark(#f2a000,#FFD54F);--w-moon:light-dark(#c99a1e,#F3E3A0);--w-cloud:light-dark(#a7b0bb,#D7DBE0);--w-cloud2:light-dark(#8e98a5,#C5CBD3);--w-cloud3:light-dark(#6f7a88,#9aa3ae);--w-drop:light-dark(#1a73e8,#8FD0FF);--w-snow:light-dark(#5aa9ec,#ffffff)}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
@@ -62,6 +63,21 @@ th{font-size:13px;color:var(--sub);font-weight:700;background:var(--panel);posit
 td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:var(--bg);z-index:1}
 th:first-child{background:var(--panel);z-index:2}
 td.t{text-align:left}
+th.ic,td.ic{text-align:center;padding-block:3px}
+.wxi{display:inline-flex;align-items:center;vertical-align:middle;line-height:0}
+.wxi svg{width:36px;height:36px;flex:none}
+.wxi svg.to{width:10px;margin:0 1px}
+.wxi.then svg:not(.to){width:32px;height:32px}
+.wxi .tk{position:relative;display:inline-block;width:48px;height:38px}
+.wxi .tk>svg{position:absolute;left:0;top:0;width:34px;height:34px}
+.wxi .tk .sm svg{position:absolute;right:0;bottom:0;width:24px;height:24px;filter:drop-shadow(0 0 1px var(--bg)) drop-shadow(0 0 1px var(--bg))}
+.hero .wx{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.hero .wxi svg{width:72px;height:72px}
+.hero .wxi.then svg:not(.to){width:60px;height:60px}
+.hero .wxi svg.to{width:18px}
+.hero .wxi .tk{width:96px;height:78px}
+.hero .wxi .tk>svg{width:70px;height:70px}
+.hero .wxi .tk .sm svg{width:46px;height:46px}
 tr.day td{background:var(--panel);font-weight:700;text-align:left}
 tr.sun td:first-child{color:var(--warn)}
 .jma{display:grid;gap:10px}
@@ -87,6 +103,16 @@ footer{padding-block:20px 40px;font-size:13px;color:var(--sub)}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="w-sun" viewBox="0 0 32 32"><path d="M16 3v3.5M16 25.5V29M3 16h3.5M25.5 16H29M6.8 6.8l2.5 2.5M22.7 22.7l2.5 2.5M6.8 25.2l2.5-2.5M22.7 9.3l2.5-2.5" style="fill:none;stroke:var(--w-sun);stroke-width:2.4;stroke-linecap:round"/><circle cx="16" cy="16" r="6.3" style="fill:var(--w-sun)"/></symbol>
+<symbol id="w-moon" viewBox="0 0 32 32"><path d="M17 4.5a10.5 10.5 0 1 0 10.5 13.2A8.4 8.4 0 0 1 17 4.5z" style="fill:var(--w-moon)"/></symbol>
+<symbol id="w-cloud" viewBox="0 0 32 32"><path d="M9.5 25h14a5.5 5.5 0 0 0 .6-11A7.5 7.5 0 0 0 9.8 15.6 4.8 4.8 0 0 0 9.5 25z" style="fill:var(--w-cloud)"/></symbol>
+<symbol id="w-rain" viewBox="0 0 32 32"><path d="M9.5 20h14a5.5 5.5 0 0 0 .6-11A7.5 7.5 0 0 0 9.8 10.6 4.8 4.8 0 0 0 9.5 20z" style="fill:var(--w-cloud2)"/><path d="M11 23.5l-1.5 4M17 23.5l-1.5 4M23 23.5l-1.5 4" style="fill:none;stroke:var(--w-drop);stroke-width:2.4;stroke-linecap:round"/></symbol>
+<symbol id="w-rainh" viewBox="0 0 32 32"><path d="M9.5 19h14a5.5 5.5 0 0 0 .6-11A7.5 7.5 0 0 0 9.8 9.6 4.8 4.8 0 0 0 9.5 19z" style="fill:var(--w-cloud3)"/><path d="M9 22l-2 6M14.3 22l-2 6M19.6 22l-2 6M24.9 22l-2 6" style="fill:none;stroke:var(--w-drop);stroke-width:2.8;stroke-linecap:round"/></symbol>
+<symbol id="w-snow" viewBox="0 0 32 32"><path d="M9.5 20h14a5.5 5.5 0 0 0 .6-11A7.5 7.5 0 0 0 9.8 10.6 4.8 4.8 0 0 0 9.5 20z" style="fill:var(--w-cloud2)"/><g style="fill:var(--w-snow)"><circle cx="10.5" cy="25" r="1.9"/><circle cx="16.5" cy="27" r="1.9"/><circle cx="22.5" cy="25" r="1.9"/></g></symbol>
+<symbol id="w-thunder" viewBox="0 0 32 32"><path d="M9.5 20h14a5.5 5.5 0 0 0 .6-11A7.5 7.5 0 0 0 9.8 10.6 4.8 4.8 0 0 0 9.5 20z" style="fill:var(--w-cloud2)"/><path d="M17.5 19l-5 7h4l-2 5 6-8h-4l2-4z" style="fill:var(--w-sun)"/></symbol>
+<symbol id="w-fog" viewBox="0 0 32 32"><path d="M9.5 17h14a5.5 5.5 0 0 0 .6-11A7.5 7.5 0 0 0 9.8 7.6 4.8 4.8 0 0 0 9.5 17z" style="fill:var(--w-cloud2)"/><path d="M6 21.5h20M9 26h16" style="fill:none;stroke:var(--w-cloud);stroke-width:2.2;stroke-linecap:round"/></symbol>
+</defs></svg>
 <header><div class="wrap"><h1>現場の天気</h1><span id="upd" class="num"></span><button id="reload" class="btn">最新にする</button></div></header>
 <nav><div class="wrap chips" id="chips"></div></nav>
 <main class="wrap">
@@ -133,6 +159,18 @@ const dirName=d=>DIR[Math.round(((d%360)+360)%360/22.5)%16];
 const arrow=d=>`<span class="arrow" style="transform:rotate(${(Number(d)+180)%360}deg)">↑</span>`;
 const WMO={0:'快晴',1:'晴れ',2:'晴れ時々くもり',3:'くもり',45:'霧',48:'霧',51:'霧雨',53:'霧雨',55:'霧雨',56:'凍る霧雨',57:'凍る霧雨',61:'弱い雨',63:'雨',65:'強い雨',66:'凍る雨',67:'凍る雨',71:'弱い雪',73:'雪',75:'強い雪',77:'雪',80:'にわか雨',81:'強いにわか雨',82:'激しいにわか雨',85:'にわか雪',86:'強いにわか雪',95:'雷雨',96:'雷雨（ひょう）',99:'雷雨（ひょう）'};
 const wmo=c=>WMO[c]??'—';
+/* 天気の絵（ウィジェットと同じ図柄）。2つ目は 時々・一時＝右下に小さく／のち＝矢印で並べる */
+const WMOI={0:['sun'],1:['sun'],2:['sun','時々','cloud'],3:['cloud'],45:['fog'],48:['fog'],51:['rain'],53:['rain'],55:['rain'],56:['rain'],57:['rain'],61:['rain'],63:['rain'],65:['rainh'],66:['rain'],67:['rainh'],71:['snow'],73:['snow'],75:['snow'],77:['snow'],80:['cloud','一時','rain'],81:['rain'],82:['rainh'],85:['cloud','一時','snow'],86:['snow'],95:['thunder'],96:['thunder'],99:['thunder']};
+const SYM=k=>`<svg viewBox="0 0 32 32" aria-hidden="true"><use href="#w-${k}"/></svg>`;
+function wxIcon(p,label){
+ if(!p||!p[0])return esc(label);
+ const [a,j,b]=p;let inner,cl='';
+ if(!b)inner=SYM(a);
+ else if(j==='のち'){cl=' then';inner=`${SYM(a)}<svg class="to" viewBox="0 0 10 32" aria-hidden="true"><path d="M2.5 10.5l5 5.5-5 5.5" style="fill:none;stroke:var(--sub);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"/></svg>${SYM(b)}`}
+ else inner=`<span class="tk">${SYM(a)}<span class="sm">${SYM(b)}</span></span>`;
+ return `<span class="wxi${cl}" role="img" aria-label="${esc(label)}" title="${esc(label)}">${inner}</span>`;
+}
+const wmoIcon=(c,day)=>{const p=WMOI[c];return wxIcon(p&&(day===0?p.map(k=>k==='sun'?'moon':k):p),wmo(c))};
 const f1=v=>v==null||isNaN(v)?'—':(Math.round(v*10)/10).toFixed(1);
 const f0=v=>v==null||isNaN(v)?'—':String(Math.round(v));
 const sunTemp=(shade,sw,wind)=>shade==null||sw==null?null:shade+(sw/1000)*8/(1+0.15*(wind||0));
@@ -162,8 +200,8 @@ function getHere(){
 
 async function fetchWx(lat,lon){
  const q=new URLSearchParams({latitude:lat.toFixed(4),longitude:lon.toFixed(4),timezone:'Asia/Tokyo',wind_speed_unit:'ms',forecast_days:'8',
-  current:'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
-  hourly:'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,shortwave_radiation',
+  current:'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day',
+  hourly:'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,shortwave_radiation,is_day',
   daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,uv_index_max'});
  const r=await fetch('https://api.open-meteo.com/v1/forecast?'+q);
  if(!r.ok)throw new Error('天気データの取得に失敗しました（'+r.status+'）');
@@ -211,7 +249,7 @@ function render(d,label,note,at){
   ['降水量（この1時間）',f1(pr),'mm','',pr>=0.5?'rain':'']];
  $('now').innerHTML=`<div class="place"><b>${esc(label)}</b><span class="small">${md(nowT)}（${WD[nowT.getDay()]}）${hm(nowT)} 時点</span></div>
  ${note?`<p class="small">${esc(note)}</p>`:''}
- <div class="hero"><div class="big num">${f1(cu.temperature_2m)}<small>℃</small></div><div class="wx">${esc(wmo(cu.weather_code))}</div></div>
+ <div class="hero"><div class="big num">${f1(cu.temperature_2m)}<small>℃</small></div><div class="wx">${wmoIcon(cu.weather_code,cu.is_day)}<span>${esc(wmo(cu.weather_code))}</span></div></div>
  <div class="grid">${cells.map(([k,v,u,n,cl])=>`<div class="cell"><div class="k">${k}</div><div class="v num ${cl||''}">${v}<small>${u}</small></div>${n?`<div class="n">${n}</div>`:''}</div>`).join('')}</div>
  <ul class="notes">${workNotes(h,i0).join('')}</ul>`;
  renderHourly(h,i0);renderWeekly(d.daily);
@@ -237,20 +275,22 @@ function renderHourly(h,i0){
   if(t.getDate()!==lastDay){lastDay=t.getDate();rows.push(`<tr class="day"><td colspan="11">${md(t)}（${WD[t.getDay()]}）</td></tr>`)}
   const sun=sunTemp(h.apparent_temperature[i],h.shortwave_radiation[i],h.wind_speed_10m[i]);
   const pp=h.precipitation_probability[i],pr=h.precipitation[i],g=h.wind_gusts_10m[i],uv=h.uv_index[i];
-  rows.push(`<tr><td class="num">${t.getHours()}時</td><td class="t">${esc(wmo(h.weather_code[i]))}</td><td class="num">${f1(h.temperature_2m[i])}</td><td class="num">${f1(h.apparent_temperature[i])}</td><td class="num">${f1(sun)}</td><td class="num">${f0(h.relative_humidity_2m[i])}</td><td class="num">${arrow(h.wind_direction_10m[i])}${f1(h.wind_speed_10m[i])}</td><td class="num ${gustCls(g)}">${f1(g)}</td><td class="num ${pp>=50?'rain':''}">${f0(pp)}</td><td class="num ${pr>=0.5?'rain':''}">${f1(pr)}</td><td class="num ${uv>=6?'warn':''}">${f0(uv)}</td></tr>`);
+  rows.push(`<tr><td class="num">${t.getHours()}時</td><td class="ic">${wmoIcon(h.weather_code[i],h.is_day?.[i])}</td><td class="num">${f1(h.temperature_2m[i])}</td><td class="num">${f1(h.apparent_temperature[i])}</td><td class="num">${f1(sun)}</td><td class="num">${f0(h.relative_humidity_2m[i])}</td><td class="num">${arrow(h.wind_direction_10m[i])}${f1(h.wind_speed_10m[i])}</td><td class="num ${gustCls(g)}">${f1(g)}</td><td class="num ${pp>=50?'rain':''}">${f0(pp)}</td><td class="num ${pr>=0.5?'rain':''}">${f1(pr)}</td><td class="num ${uv>=6?'warn':''}">${f0(uv)}</td></tr>`);
  }
- $('hourlyBody').innerHTML=`<div class="scroll"><table><thead><tr><th>時刻</th><th>天気</th><th>気温℃</th><th>日陰℃</th><th>日向℃</th><th>湿度%</th><th>風m/s</th><th>突風</th><th>降水%</th><th>雨mm</th><th>UV</th></tr></thead><tbody>${rows.join('')}</tbody></table></div><p class="small">日陰＝体感温度、日向＝日差しを足した目安。風の矢印は風が吹いていく向きです。</p>`;
+ $('hourlyBody').innerHTML=`<div class="scroll"><table><thead><tr><th>時刻</th><th class="ic">天気</th><th>気温℃</th><th>日陰℃</th><th>日向℃</th><th>湿度%</th><th>風m/s</th><th>突風</th><th>降水%</th><th>雨mm</th><th>UV</th></tr></thead><tbody>${rows.join('')}</tbody></table></div><p class="small">日陰＝体感温度、日向＝日差しを足した目安。風の矢印は風が吹いていく向きです。</p>`;
 }
 
 function renderWeekly(dd){
  const rows=dd.time.slice(0,8).map((s,i)=>{const t=parseLocal(s);const pp=dd.precipitation_probability_max[i],g=dd.wind_gusts_10m_max[i],uv=dd.uv_index_max[i];
-  return `<tr class="${t.getDay()===0?'sun':''}"><td>${md(t)}（${WD[t.getDay()]}）</td><td class="t">${esc(wmo(dd.weather_code[i]))}</td><td class="num warn">${f1(dd.temperature_2m_max[i])}</td><td class="num rain">${f1(dd.temperature_2m_min[i])}</td><td class="num ${pp>=50?'rain':''}">${f0(pp)}</td><td class="num">${f1(dd.precipitation_sum[i])}</td><td class="num ${gustCls(g)}">${f1(g)}</td><td class="num ${uv>=6?'warn':''}">${f0(uv)}</td></tr>`}).join('');
- $('weeklyBody').innerHTML=`<div class="scroll"><table><thead><tr><th>日付</th><th>天気</th><th>最高℃</th><th>最低℃</th><th>降水%</th><th>雨mm</th><th>突風</th><th>UV</th></tr></thead><tbody>${rows}</tbody></table></div><p class="small">選んでいる場所の予報（Open-Meteo）。気象庁の公式の週間予報は下にあります。</p>`;
+  return `<tr class="${t.getDay()===0?'sun':''}"><td>${md(t)}（${WD[t.getDay()]}）</td><td class="ic">${wmoIcon(dd.weather_code[i],1)}</td><td class="num warn">${f1(dd.temperature_2m_max[i])}</td><td class="num rain">${f1(dd.temperature_2m_min[i])}</td><td class="num ${pp>=50?'rain':''}">${f0(pp)}</td><td class="num">${f1(dd.precipitation_sum[i])}</td><td class="num ${gustCls(g)}">${f1(g)}</td><td class="num ${uv>=6?'warn':''}">${f0(uv)}</td></tr>`}).join('');
+ $('weeklyBody').innerHTML=`<div class="scroll"><table><thead><tr><th>日付</th><th class="ic">天気</th><th>最高℃</th><th>最低℃</th><th>降水%</th><th>雨mm</th><th>突風</th><th>UV</th></tr></thead><tbody>${rows}</tbody></table></div><p class="small">選んでいる場所の予報（Open-Meteo）。気象庁の公式の週間予報は下にあります。</p>`;
 }
 
 /* 気象庁の発表 */
 const JW={100:'晴れ',101:'晴れ時々くもり',102:'晴れ一時雨',103:'晴れ時々雨',104:'晴れ一時雪',110:'晴れのちくもり',111:'晴れのちくもり',112:'晴れのち雨',113:'晴れのち雨',114:'晴れのち雨',115:'晴れのち雪',200:'くもり',201:'くもり時々晴れ',202:'くもり一時雨',203:'くもり時々雨',204:'くもり一時雪',205:'くもり時々雪',210:'くもりのち晴れ',211:'くもりのち晴れ',212:'くもりのち雨',213:'くもりのち雨',214:'くもりのち雨',215:'くもりのち雪',300:'雨',301:'雨時々晴れ',302:'雨時々止む',303:'雨時々雪',308:'大雨',311:'雨のち晴れ',313:'雨のちくもり',314:'雨のち雪',400:'雪',401:'雪時々晴れ',402:'雪時々止む',403:'雪時々雨',411:'雪のち晴れ',413:'雪のちくもり',414:'雪のち雨'};
 const jw=c=>JW[c]||({1:'晴れ系',2:'くもり系',3:'雨系',4:'雪系'}[String(c)[0]]||'—');
+const jkind=s=>/大雨/.test(s)?'rainh':/雷/.test(s)?'thunder':/雪/.test(s)?'snow':/雨/.test(s)?'rain':/晴/.test(s)?'sun':/くもり|曇/.test(s)?'cloud':null;
+function jmaIcon(c){const t=jw(c),m=t.split(/(のち|時々|一時)/),a=jkind(m[0]),b=m[2]?jkind(m[2]):null;return wxIcon(a?(b&&b!==a?[a,m[1],b]:[a]):null,t)}
 let jmaAt=0;
 async function loadJma(force){
  if(!force&&Date.now()-jmaAt<10*60000)return;
@@ -270,8 +310,8 @@ async function loadJma(force){
   }catch(e){}
   try{const w=j[1],ts=w.timeSeries[0],a=pick(ts.areas),tt=w.timeSeries[1],ta=tt.areas[0];
    const rows=ts.timeDefines.map((t,i)=>{const d=new Date(t);const v=a.pops?.[i];const mn=ta?.tempsMin?.[i],mx=ta?.tempsMax?.[i];
-    return `<tr class="${d.getDay()===0?'sun':''}"><td>${md(d)}（${WD[d.getDay()]}）</td><td class="t">${esc(jw(a.weatherCodes?.[i]))}</td><td class="num ${Number(v)>=50?'rain':''}">${v?esc(v)+'%':'—'}</td><td class="num warn">${mx?esc(mx):'—'}</td><td class="num rain">${mn?esc(mn):'—'}</td></tr>`}).join('');
-   out.push(`<div><b>週間予報</b>（気温は${esc(ta?.area?.name||'津')}）<div class="scroll"><table><thead><tr><th>日付</th><th>天気</th><th>降水確率</th><th>最高℃</th><th>最低℃</th></tr></thead><tbody>${rows}</tbody></table></div></div>`);
+    return `<tr class="${d.getDay()===0?'sun':''}"><td>${md(d)}（${WD[d.getDay()]}）</td><td class="ic">${jmaIcon(a.weatherCodes?.[i])}</td><td class="num ${Number(v)>=50?'rain':''}">${v?esc(v)+'%':'—'}</td><td class="num warn">${mx?esc(mx):'—'}</td><td class="num rain">${mn?esc(mn):'—'}</td></tr>`}).join('');
+   out.push(`<div><b>週間予報</b>（気温は${esc(ta?.area?.name||'津')}）<div class="scroll"><table><thead><tr><th>日付</th><th class="ic">天気</th><th>降水確率</th><th>最高℃</th><th>最低℃</th></tr></thead><tbody>${rows}</tbody></table></div></div>`);
   }catch(e){}
   out.push(`<div class="small">${esc(s.publishingOffice||'気象庁')} ${esc(md(new Date(s.reportDatetime)))} ${esc(hm(new Date(s.reportDatetime)))} 発表</div>`);
   $('jmaBody').innerHTML=out.join('');
