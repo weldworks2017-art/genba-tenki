@@ -35,7 +35,7 @@ nav .wrap{display:flex;align-items:center;gap:6px}
 .chips button{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--panel);font-weight:700}
 .tool{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:44px;padding:0 10px;border-radius:999px;border:2px solid var(--line);background:var(--panel);font-weight:700}
 .tool svg{width:22px;height:22px}
-#reload.spin svg{animation:spin 1s linear infinite}
+#reload.spin svg,#radarBtn.spin svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 section{padding-block:18px;border-bottom:1px solid var(--line);scroll-margin-top:var(--navh,64px)}
@@ -93,8 +93,15 @@ tr.more{display:none}
 .shday{padding:5px 9px;font-weight:700;font-size:15px;border-top:1px solid var(--line);background:var(--panel)}
 .moreBtn{margin-top:10px;width:100%}
 tr.sun td:first-child{color:var(--warn)}
+#radar{position:fixed;inset:0;z-index:2000;background:var(--bg);display:flex;flex-direction:column;padding:0;border:0;overscroll-behavior:contain}
+#radar[hidden]{display:none}
+#radar .rhd{flex:none;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-top:max(8px,env(safe-area-inset-top));padding-bottom:8px}
+#radar .rhd h2{flex:1 1 auto;margin:0;font-size:18px}
+#radar .rbd{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-top:10px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
 #radar .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
-#map{height:min(70vh,560px);border-radius:12px;border:1px solid var(--line);display:none;background:var(--panel)}
+#radarMsg:empty{display:none}
+#map{height:max(300px,calc(100vh - 230px));height:max(300px,calc(100dvh - 230px));max-height:640px;border-radius:12px;border:1px solid var(--line);background:var(--panel)}
+html.rOpen,html.rOpen body{overflow:hidden}
 #frame{font-size:20px;font-weight:700}
 input[type=range]{width:100%;height:44px;accent-color:#111}
 .legend{display:flex;flex-wrap:wrap;gap:4px;font-size:13px;margin-top:8px}
@@ -130,17 +137,20 @@ footer{padding-block:20px 40px;font-size:13px;color:var(--sub)}
 <main class="wrap">
 <section id="now"><p class="small">読み込み中…</p></section>
 <section id="hourly"><h2>1時間ごと</h2><div id="hourlyBody"></div></section>
-<section id="radar"><h2>雨雲（三重県中北部）</h2>
-<p class="small">1時間前の実況から6時間後の予報まで。押した時に気象庁から読み込みます。</p>
-<div class="ctl"><button id="radarBtn" class="btn">雨雲を読み込む</button><span id="radarMsg" class="small"></span></div>
+<section id="radar" role="dialog" aria-modal="true" aria-labelledby="radarTtl" hidden>
+<div class="rhd wrap"><button id="radarClose" class="tool" type="button" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" style="fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round"/></svg></button><h2 id="radarTtl">雨雲（三重県中北部）</h2>
+<button id="radarBtn" class="tool" type="button" aria-label="雨雲を読み直す" title="雨雲を読み直す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" style="fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"/></svg></button></div>
+<div class="rbd wrap">
+<p id="radarMsg" class="small" role="status"></p>
 <div id="map"></div>
 <div id="radarCtl" hidden>
 <div class="ctl"><button id="prev" class="btn ghost" aria-label="前の時刻">◀</button><button id="play" class="btn ghost">再生</button><button id="next" class="btn ghost" aria-label="次の時刻">▶</button><span id="frame" class="num"></span></div>
 <input type="range" id="slider" min="0" max="0" value="0" aria-label="時刻">
 <div class="legend" id="legend"></div>
-<p class="small">1時間後までは5分ごとの雨の強さ（降水ナウキャスト）、それより先は1時間の雨量の予報（今後の雨）です。</p>
+<p class="small">1時間前の実況から6時間後の予報まで。1時間後までは10分ごとの雨の強さ（降水ナウキャスト）、それより先は1時間の雨量の予報（今後の雨）です。</p>
 </div>
 <div class="links" style="margin-top:10px"><a href="https://www.jma.go.jp/bosai/nowc/" target="_blank" rel="noopener">気象庁 雨雲の動き</a><a href="https://www.jma.go.jp/bosai/kaikotan/" target="_blank" rel="noopener">気象庁 今後の雨</a></div>
+</div>
 </section>
 <section id="weekly"><h2>週間天気</h2><div id="weeklyBody"></div></section>
 <section id="pollen"><h2>花粉</h2>
@@ -201,7 +211,24 @@ function chips(){
 }
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.id,false)});
 $('reload').addEventListener('click',()=>show(current,true));
-$('radarGo').addEventListener('click',()=>{$('radar').scrollIntoView({behavior:'smooth',block:'start'});if(!frames.length&&!$('radarBtn').disabled)$('radarBtn').click()});
+/* 雨雲はその場で上に重ねて開く。スマホの「戻る」でも閉じる */
+function openRadar(){
+ if(!$('radar').hidden)return;
+ $('radar').hidden=false;document.documentElement.classList.add('rOpen');
+ history.pushState({radar:1},'');
+ $('radarClose').focus({preventScroll:true});
+ if(!$('radarBtn').disabled&&(!frames.length||Date.now()-loadedAt>10*60000))$('radarBtn').click();
+ else if(map)setTimeout(()=>map.invalidateSize(),0);
+}
+function closeRadar(){
+ if($('radar').hidden)return;
+ stop();$('radar').hidden=true;document.documentElement.classList.remove('rOpen');
+ $('radarGo').focus({preventScroll:true});
+}
+$('radarGo').addEventListener('click',openRadar);
+$('radarClose').addEventListener('click',()=>{if(history.state&&history.state.radar)history.back();else closeRadar()});
+window.addEventListener('popstate',closeRadar);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('radar').hidden)$('radarClose').click()});
 
 function getHere(){
  return new Promise(res=>{
@@ -337,7 +364,7 @@ $('legend').innerHTML=LEG.map(([c,t])=>`<span><i style="background:${c}"></i>${t
 const JT='https://www.jma.go.jp/bosai/jmatile/data/';
 const utc=s=>new Date(Date.UTC(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8),+s.slice(8,10),+s.slice(10,12)));
 const has=(e,k)=>!e.elements||e.elements.includes(k);
-let map=null,frames=[],layers=[],idx=0,timer=null;
+let map=null,frames=[],layers=[],idx=0,timer=null,loadedAt=0;
 
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 function loadCss(href){const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.appendChild(l)}
@@ -380,8 +407,8 @@ function setFrame(i){
 $('radarBtn').addEventListener('click',async()=>{
  const btn=$('radarBtn');btn.disabled=true;$('radarMsg').textContent='読み込み中…';
  try{
+  btn.classList.add('spin');
   if(!window.L){loadCss('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css');await loadScript('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js')}
-  $('map').style.display='block';
   if(!map){
    map=L.map('map',{center:[34.84,136.55],zoom:10,minZoom:6,maxZoom:12,zoomSnap:2,zoomDelta:2,attributionControl:true});
    L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{attribution:'地理院タイル / 雨雲：気象庁',maxZoom:18}).addTo(map);
@@ -396,10 +423,10 @@ $('radarBtn').addEventListener('click',async()=>{
   $('slider').max=frames.length-1;$('radarCtl').hidden=false;
   setFrame(Math.max(0,frames.findIndex(f=>+f.t===+t0)));
   setTimeout(()=>map.invalidateSize(),50);
-  btn.textContent='雨雲を読み直す';
+  loadedAt=Date.now();
  }catch(e){
   $('radarMsg').textContent='雨雲を読み込めませんでした。下の気象庁のページから見てください。';
- }finally{btn.disabled=false}
+ }finally{btn.disabled=false;btn.classList.remove('spin')}
 });
 $('slider').addEventListener('input',e=>setFrame(+e.target.value));
 $('prev').addEventListener('click',()=>{stop();setFrame(idx-1)});
